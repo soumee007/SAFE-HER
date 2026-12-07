@@ -308,6 +308,15 @@ async def ai_vision_review(rgb: Image.Image) -> dict | None:
             'score': max(synthetic, manipulation),
             'observations': observations,
         }
+    except httpx.HTTPStatusError as error:
+        logger.warning('AI vision review failed: %s', error.response.text[:300])
+        if error.response.status_code == 403 and 'customer_verification_required' in error.response.text:
+            message = 'AI vision review needs AI Gateway activation (add a card in Vercel AI Gateway settings).'
+        elif error.response.status_code == 429:
+            message = 'AI vision review is rate limited right now.'
+        else:
+            message = 'AI vision review was unavailable for this scan.'
+        return {'model': VISION_MODEL, 'error': message}
     except (httpx.HTTPError, KeyError, ValueError, json.JSONDecodeError) as error:
         logger.warning('AI vision review failed: %s', error)
         return {'model': VISION_MODEL, 'error': 'AI vision review was unavailable for this scan.'}
