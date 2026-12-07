@@ -7,3 +7,6 @@ __pycache__/
 node_modules/
 dist/
 .vite/
+backend/safeher-local.db
+.env.development.local
+**/.env.development.local
