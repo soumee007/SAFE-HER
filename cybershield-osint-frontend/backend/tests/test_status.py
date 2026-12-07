@@ -23,7 +23,8 @@ class StatusEndpointTests(unittest.TestCase):
 
         self.assertEqual(response['api'], 'healthy')
         self.assertEqual(response['database'], 'connected')
-        self.assertEqual(response['ai_engine'], 'not_configured')
+        self.assertIn(response['ai_engine'], {'connected', 'forensics_only'})
+        self.assertEqual(response['deepfake_engine'], 'active')
         self.assertEqual(response['police_integration'], 'not_configured')
 
     def test_health_returns_503_when_database_check_fails(self):
@@ -42,8 +43,8 @@ class StatusEndpointTests(unittest.TestCase):
         self.assertEqual(module_status['file_properties']['status'], 'available')
         self.assertEqual(module_status['fraud_monitoring']['status'], 'report_preparation_only')
         self.assertIn('no live feeds', module_status['fraud_monitoring']['capability'])
-        self.assertEqual(module_status['deepfake_analysis']['status'], 'basic_properties_only')
-        self.assertIn('No AI authenticity model', module_status['deepfake_analysis']['capability'])
+        self.assertEqual(module_status['deepfake_analysis']['status'], 'available')
+        self.assertIn('Probabilistic indicator only', module_status['deepfake_analysis']['capability'])
         self.assertEqual(module_status['police_reporting']['status'], 'official_links_only')
         self.assertEqual(module_status['otp_identity']['status'], 'provider_required')
         self.assertIn('no SMS', module_status['otp_identity']['capability'])

@@ -12,8 +12,9 @@ from sqlalchemy import desc, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from .db import Base, engine, get_db
+from .db import DATABASE_BACKEND, Base, engine, get_db
 from .auth import router as auth_router
+from .deepfake import ai_vision_available, router as deepfake_router
 from .image_inspection import router as image_inspection_router
 from .models import AuditLog, SathiEntry
 from .settings import settings
@@ -37,6 +38,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(image_inspection_router)
+app.include_router(deepfake_router)
 app.include_router(auth_router)
 app.add_middleware(
     CORSMiddleware,
@@ -94,7 +96,9 @@ def health(db: Session = Depends(get_db)):
     return {
         'api': 'healthy',
         'database': 'connected',
-        'ai_engine': 'not_configured',
+        'database_backend': DATABASE_BACKEND,
+        'ai_engine': 'connected' if ai_vision_available() else 'forensics_only',
+        'deepfake_engine': 'active',
         'police_integration': 'not_configured',
     }
 
@@ -106,7 +110,11 @@ def modules():
             {'id': 'safety_support', 'status': 'prototype_local', 'capability': 'User-controlled safety guidance and local drafts.'},
             {'id': 'file_properties', 'status': 'available', 'capability': 'Limited file signature, size and PNG-dimension checks.'},
             {'id': 'fraud_monitoring', 'status': 'report_preparation_only', 'capability': 'User-led report preparation only; no live feeds, bank access, risk scoring or account actions.'},
-            {'id': 'deepfake_analysis', 'status': 'basic_properties_only', 'capability': 'No AI authenticity model or person identification; only basic file-property checks are available.'},
+            {'id': 'deepfake_analysis', 'status': 'available', 'capability': (
+                'Real-time deepfake likelihood from image forensics (ELA, noise, spectrum, metadata)'
+                + (' plus AI vision review' if ai_vision_available() else '')
+                + '. Probabilistic indicator only; no person identification and media is not stored.'
+            )},
             {'id': 'police_reporting', 'status': 'official_links_only', 'capability': 'External official links and locally prepared drafts only; no direct authority submission.'},
             {'id': 'otp_identity', 'status': 'provider_required', 'capability': 'Requires an approved verification provider and server-side credentials; no SMS or identity checks are active.'},
         ],

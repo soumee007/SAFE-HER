@@ -72,6 +72,7 @@
   "nav.dashboard": "Command Center",
   "nav.operations": "Operations Center",
   "nav.safe": "SAFE HER SOS",
+  "nav.deepfake": "Deepfake Lab",
   "nav.guard": "Image Guard",
   "nav.vault": "Evidence Vault",
   "nav.graph": "Threat Intelligence",

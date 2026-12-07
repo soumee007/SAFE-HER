@@ -4,15 +4,17 @@ import {
   CircleHelp, Download, ExternalLink, FileText, Fingerprint, Globe2, Home, Image,
   HeartHandshake, LocateFixed, LockKeyhole, MapPin, MapPinned, Menu, MessageSquareWarning, Mic,
   Phone, Plus, Radar, Search, Send, Settings, ShieldAlert, ShieldCheck,
-  Siren, Trash2, Users, X,
+  Siren, Trash2, Users, X, ScanFace,
 } from 'lucide-react';
 import { AVAILABLE_LANGUAGES, SUPPORTED_LANGUAGES, hasTranslationCatalog, translate, useI18n, I18nProvider } from './i18n';
+import DeepfakeLab, { readDeepfakeHistory } from './DeepfakeLab';
 import './styles.css';
 
 const navItems = [
   { id: 'dashboard', icon: Home },
   { id: 'operations', icon: Activity },
   { id: 'safe', icon: ShieldAlert, danger: true },
+  { id: 'deepfake', icon: ScanFace },
   { id: 'guard', icon: Camera },
   { id: 'vault', icon: LockKeyhole },
   { id: 'graph', icon: Radar },
@@ -324,6 +326,7 @@ function App() {
           {active === 'dashboard' && <Dashboard evidence={evidence} contacts={contacts} incidentDrafts={incidentDrafts} onNavigate={navigate} />}
           {active === 'operations' && <OperationsCenter evidence={evidence} incidentDrafts={incidentDrafts} onNavigate={navigate} onSelectCategory={setReportCategoryPrefill} />}
           {active === 'safe' && <SafePage contacts={contacts} sosActive={sosActive} setSosActive={setSosActive} setToast={setToast} setEvidence={setEvidence} onNavigate={navigate} />}
+          {active === 'deepfake' && <DeepfakeLab setToast={setToast} />}
           {active === 'guard' && <ImageGuard setEvidence={setEvidence} setToast={setToast} onNavigate={navigate} onPrepareReport={setReportPrefill} />}
           {active === 'vault' && <Vault evidence={evidence} setEvidence={setEvidence} setToast={setToast} />}
           {active === 'graph' && <ThreatGraph incidentDrafts={incidentDrafts} evidence={evidence} onNavigate={navigate} />}
@@ -400,6 +403,8 @@ function Dashboard({ evidence, contacts, incidentDrafts, onNavigate }: {
   incidentDrafts: IncidentDraft[];
   onNavigate: (id: string) => void;
 }) {
+  const deepfakeScans = readDeepfakeHistory();
+  const flaggedScans = deepfakeScans.filter((scan) => scan.verdict === 'likely_manipulated').length;
   return <>
     <div className="welcome-row">
       <div><span className="eyebrow">PERSONAL SAFETY WORKSPACE</span><h1>Your safety workspace <span>•</span></h1><p>Choose an on-device safety tool, prepare an anonymous report, or preserve non-sensitive evidence.</p></div>
@@ -412,7 +417,7 @@ function Dashboard({ evidence, contacts, incidentDrafts, onNavigate }: {
     </section>
     <section className="metric-grid">
       <Metric icon={FileText} value={String(incidentDrafts.length)} label="Cases on this device" trend="User-created drafts" />
-      <Metric icon={ShieldAlert} value="—" label="AI risk findings" trend="No model connected" danger />
+      <Metric icon={ScanFace} value={String(deepfakeScans.length)} label="Deepfake scans" trend={`${flaggedScans} flagged as likely manipulated`} danger={flaggedScans > 0} />
       <Metric icon={LockKeyhole} value={String(evidence.length)} label="Evidence records" trend="Local prototype" />
       <Metric icon={Send} value={String(incidentDrafts.length)} label="Report drafts" trend="Not submitted" />
     </section>
@@ -431,7 +436,8 @@ function Dashboard({ evidence, contacts, incidentDrafts, onNavigate }: {
     <section className="panel quick-panel">
       <div className="panel-heading"><div><span className="eyebrow">QUICK ACTIONS</span><h2>Protect in one step</h2></div></div>
       <div className="quick-grid">
-        <QuickAction icon={Camera} title="Review media" copy="Check basic properties; no authenticity score" onClick={() => onNavigate('guard')} />
+        <QuickAction icon={ScanFace} title="Real-time deepfake scan" copy="Analyze a photo, video or live camera frame by frame" onClick={() => onNavigate('deepfake')} />
+        <QuickAction icon={Camera} title="Review media" copy="Check file properties and preserve evidence" onClick={() => onNavigate('guard')} />
         <QuickAction icon={FileText} title="Preserve evidence" copy="Create a local SHA-256 integrity record" onClick={() => onNavigate('vault')} />
         <QuickAction icon={Globe2} title="Find reporting channel" copy="Review official options for your jurisdiction" onClick={() => onNavigate('report')} />
         <QuickAction icon={Radar} title="View threat graph" copy="Review relationships labeled as unverified" onClick={() => onNavigate('graph')} />
@@ -449,6 +455,7 @@ function OperationsCenter({ evidence, incidentDrafts, onNavigate, onSelectCatego
   onSelectCategory: (category: string) => void;
 }) {
   const financialDrafts = incidentDrafts.filter((draft) => draft.category === financialFraudCategory);
+  const latestDeepfake = readDeepfakeHistory()[0];
   const [apiHealth, setApiHealth] = useState<ApiHealthResponse | null>(null);
   const [apiModules, setApiModules] = useState<ApiModuleStatus[]>([]);
   const [apiError, setApiError] = useState('');
@@ -486,7 +493,7 @@ function OperationsCenter({ evidence, incidentDrafts, onNavigate, onSelectCatego
 
   function getModuleStatusLabel(status: string) {
     if (status === 'prototype_local') return 'ACTIVE LOCALLY';
-    if (status === 'available') return 'ACTIVE LOCALLY';
+    if (status === 'available') return 'ACTIVE';
     if (status === 'report_preparation_only') return 'REPORT PREP ACTIVE';
     if (status === 'basic_properties_only') return 'TECHNICAL CHECK ACTIVE';
     if (status === 'official_links_only') return 'OFFICIAL LINKS ACTIVE';
@@ -505,7 +512,7 @@ function OperationsCenter({ evidence, incidentDrafts, onNavigate, onSelectCatego
       <Metric icon={FileText} value={String(incidentDrafts.length)} label="Saved report drafts" trend="User-created · not submitted" />
       <Metric icon={ShieldAlert} value={String(financialDrafts.length)} label="Financial concerns" trend="User-selected category" />
       <Metric icon={LockKeyhole} value={String(evidence.length)} label="Evidence records" trend="Local metadata / hashes" />
-      <Metric icon={Activity} value="—" label="Live risk score" trend="Not calculated" danger />
+      <Metric icon={Activity} value={latestDeepfake ? `${latestDeepfake.score}%` : '—'} label="Latest deepfake score" trend={latestDeepfake ? latestDeepfake.source : 'Run a scan in Deepfake Lab'} danger={Boolean(latestDeepfake && latestDeepfake.score >= 65)} />
     </section>
     <div className="dashboard-grid">
       <section className="panel">
