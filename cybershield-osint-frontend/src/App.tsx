@@ -117,6 +117,7 @@ type UserLocation = { lat: number; lon: number };
 const browserHost = window.location.hostname || 'localhost';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
   || (import.meta.env.DEV || window.location.protocol === 'https:' ? '' : `http://${browserHost}:8000`);
+const SAFE_HER_LOGO_URL = `${import.meta.env.BASE_URL}safe-her-logo.jpeg`;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const financialFraudCategory = 'Suspected financial fraud / account compromise';
 const RTL_LANGUAGES = new Set(['ar', 'fa', 'ps', 'ur']);
@@ -271,7 +272,7 @@ function App() {
       {menuOpen && <button className="mobile-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <div className="brand">
-          <div className="brand-logo-frame"><img src="/safe-her-logo.jpeg" alt="SAFE HER logo" /></div>
+          <div className="brand-logo-frame"><img src={SAFE_HER_LOGO_URL} alt="SAFE HER logo" /></div>
           <div><b>SAFE HER</b><span>{translate(language, 'brand.tagline')}</span></div>
           <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
         </div>
@@ -316,7 +317,7 @@ function App() {
         <div className="page-content">
           <div className="service-masthead">
             <div className="service-masthead-brand">
-              <span className="service-masthead-icon"><img src="/safe-her-logo.jpeg" alt="" /></span>
+              <span className="service-masthead-icon"><img src={SAFE_HER_LOGO_URL} alt="" /></span>
               <div><span className="service-masthead-eyebrow">{translate(language, 'service.eyebrow')}</span><strong>SAFE HER</strong></div>
             </div>
             <div className="service-masthead-status"><b>{translate(language, 'service.status')}</b><span>{translate(language, 'service.audience')}</span></div>
@@ -404,7 +405,7 @@ function Dashboard({ evidence, contacts, incidentDrafts, onNavigate }: {
   onNavigate: (id: string) => void;
 }) {
   const deepfakeScans = readDeepfakeHistory();
-  const flaggedScans = deepfakeScans.filter((scan) => scan.verdict === 'likely_manipulated').length;
+  const inconclusiveScans = deepfakeScans.filter((scan) => scan.verdict === 'inconclusive').length;
   return <>
     <div className="welcome-row">
       <div><span className="eyebrow">PERSONAL SAFETY WORKSPACE</span><h1>Your safety workspace <span>•</span></h1><p>Choose an on-device safety tool, prepare an anonymous report, or preserve non-sensitive evidence.</p></div>
@@ -417,7 +418,7 @@ function Dashboard({ evidence, contacts, incidentDrafts, onNavigate }: {
     </section>
     <section className="metric-grid">
       <Metric icon={FileText} value={String(incidentDrafts.length)} label="Cases on this device" trend="User-created drafts" />
-      <Metric icon={ScanFace} value={String(deepfakeScans.length)} label="Deepfake scans" trend={`${flaggedScans} flagged as likely manipulated`} danger={flaggedScans > 0} />
+      <Metric icon={ScanFace} value={String(deepfakeScans.length)} label="Deepfake scans" trend={`${inconclusiveScans} recorded as inconclusive`} danger={false} />
       <Metric icon={LockKeyhole} value={String(evidence.length)} label="Evidence records" trend="Local prototype" />
       <Metric icon={Send} value={String(incidentDrafts.length)} label="Report drafts" trend="Not submitted" />
     </section>
