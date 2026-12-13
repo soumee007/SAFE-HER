@@ -118,6 +118,8 @@ const browserHost = window.location.hostname || 'localhost';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
   || (import.meta.env.DEV || window.location.protocol === 'https:' ? '' : `http://${browserHost}:8000`);
 const SAFE_HER_LOGO_URL = `${import.meta.env.BASE_URL}safe-her-logo.jpeg`;
+const CYBER_PORTAL_LOGO_URL = `${import.meta.env.BASE_URL}cyber-crime-reporting-portal.jpeg`;
+const DELHI_POLICE_EMBLEM_URL = `${import.meta.env.BASE_URL}delhi-police-emblem.jpg`;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const financialFraudCategory = 'Suspected financial fraud / account compromise';
 const RTL_LANGUAGES = new Set(['ar', 'fa', 'ps', 'ur']);
@@ -954,7 +956,7 @@ function SafePage({ contacts, sosActive, setSosActive, setToast, setEvidence, on
           <a className="action-row-button" href="tel:181"><Phone size={18} /><div><b>Call 181</b><span>Women Helpline · availability varies by state</span></div><ChevronRight size={16} /></a>
           <a className="action-row-button" href="tel:1091"><Phone size={18} /><div><b>Call 1091</b><span>Women police helpline · where available</span></div><ChevronRight size={16} /></a>
           <button className="action-row-button" onClick={messageTrustedContact}><MessageSquareWarning size={18} /><div><b>Message trusted contact</b><span>Opens your device SMS composer</span></div><ChevronRight size={16} /></button>
-          <a className="action-row-button" href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer"><span className="portal-emblem"><img src="/cyber-crime-reporting-portal.jpeg" alt="" /></span><div><b>National Cyber Crime Reporting Portal</b><span>Official India reporting site · Emergency: 112</span></div><ChevronRight size={16} /></a>
+          <a className="action-row-button" href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer"><span className="portal-emblem"><img src={CYBER_PORTAL_LOGO_URL} alt="National Cyber Crime Reporting Portal emblem" /></span><div><b>National Cyber Crime Reporting Portal</b><span>Official India reporting site · Emergency: 112</span></div><ChevronRight size={16} /></a>
           <button className="action-row-button" onClick={openCamera}><Camera size={18} /><div><b>Capture suspicious person</b><span>Camera only starts after consent</span></div><ChevronRight size={16} /></button>
         </div>
       </div>
@@ -1240,7 +1242,7 @@ function IntimateImageResponse({ onPrepareReport }: { onPrepareReport: () => voi
     <div className="panel-heading"><div><span className="eyebrow">{t('response.eyebrow')}</span><h2>{t('response.title')}</h2><p>{t('response.description')}</p></div></div>
     <div className="response-grid">
       <a className="response-card emergency-card" href="tel:112"><span><Phone size={19} /></span><div><b>{t('response.call.title')}</b><small>{t('response.call.body')}</small></div><ExternalLink size={15} /></a>
-      <a className="response-card" href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer"><span className="portal-emblem"><img src="/cyber-crime-reporting-portal.jpeg" alt="" /></span><div><b>{t('response.cyber.title')}</b><small>{t('response.cyber.body')} · Emergency: 112</small></div><ExternalLink size={15} /></a>
+      <a className="response-card" href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer"><span className="portal-emblem"><img src={CYBER_PORTAL_LOGO_URL} alt="National Cyber Crime Reporting Portal emblem" /></span><div><b>{t('response.cyber.title')}</b><small>{t('response.cyber.body')} · Emergency: 112</small></div><ExternalLink size={15} /></a>
       <a className="response-card" href="https://ncwapps.nic.in/" target="_blank" rel="noreferrer"><span><HeartHandshake size={19} /></span><div><b>{t('response.ncw.title')}</b><small>{t('response.ncw.body')}</small></div><ExternalLink size={15} /></a>
       <a className="response-card" href="https://support.google.com/websearch/answer/16305143" target="_blank" rel="noreferrer"><span><SearchIcon /></span><div><b>{t('response.google.title')}</b><small>{t('response.google.body')}</small></div><ExternalLink size={15} /></a>
       <a className="response-card" href="https://help.instagram.com/1448439029718288" target="_blank" rel="noreferrer"><span><Image size={19} /></span><div><b>{t('response.instagram.title')}</b><small>{t('response.instagram.body')}</small></div><ExternalLink size={15} /></a>
@@ -1979,7 +1981,7 @@ function Reporting({ evidence, setEvidence, incidentDrafts, setIncidentDrafts, r
       </section>
       <section className="panel official-panel">
         <div className="panel-heading"><div><span className="eyebrow">OFFICIAL DESTINATION</span><h2>{jurisdiction}</h2></div></div>
-        <div className="official-card"><span>{jurisdiction === 'India' ? <img src="/delhi-police-emblem.jpg" alt="Delhi Police emblem" /> : <Globe2 size={22} />}</span><div><b>{official.title}</b><small>{official.phone}</small></div></div>
+        <div className="official-card"><span>{jurisdiction === 'India' ? <img src={DELHI_POLICE_EMBLEM_URL} alt="Delhi Police emblem" /> : <Globe2 size={22} />}</span><div><b>{official.title}</b><small>{official.phone}</small></div></div>
         <a className="button primary full" href={official.url} target="_blank" rel="noreferrer"><ChevronRight size={16} /> Open official channel</a>
         <div className="report-safety"><ShieldCheck size={18} /><span><b>Human-controlled reporting</b><small>No complaint or evidence is sent by SAFE HER.</small></span></div>
         <div className="workflow-steps"><span><b>01</b> Write your account</span><span><b>02</b> Review & export</span><span><b>03</b> Submit yourself if you choose</span></div>
